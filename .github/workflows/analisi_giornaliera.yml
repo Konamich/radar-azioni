@@ -4,9 +4,9 @@ on:
   schedule:
     - cron: "30 22 * * 1-5"   # 23:30 ora italiana (inverno), dal lunedì al venerdì
   workflow_dispatch:           # pulsante "Run workflow" per lanciarlo a mano
-  push:                        # quando cambia il gioco Conquista, ripubblica solo il sito
+  push:                        # quando cambia un gioco (Conquista, Corona di Pietra), ripubblica solo il sito
     branches: [main]
-    paths: ["conquista/**"]
+    paths: ["conquista/**", "corona/**"]
 
 permissions:
   contents: write
@@ -71,10 +71,11 @@ jobs:
           curl -fsSL "https://konamich.github.io/radar-azioni/index.html" -o output/index.html
           for f in icona.svg apple-touch-icon.png; do [ -f "motore/$f" ] && cp "motore/$f" output/ || true; done
 
-      - name: Aggiunge il gioco Conquista
+      - name: Aggiunge i giochi Conquista e Corona di Pietra
         run: |
           mkdir -p output
           cp -r conquista output/conquista
+          cp -r corona output/corona
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
