@@ -1,42 +1,42 @@
 {
-  "data": "2026-12-02",
-  "generato": "2026-12-02T17:51",
-  "titoli": 3986,
-  "durata_sec": 466,
+  "data": "2026-12-03",
+  "generato": "2026-12-03T21:49",
+  "titoli": 3990,
+  "durata_sec": 402,
   "statistiche": {
     "swing": {
       "orizzonte": "swing",
       "giorni": 15,
-      "val_ic_ml": 0.012657879895194277,
-      "val_ic_regole": 0.0005885760998567679,
-      "val_ic_ml_positivo": 0.6024096385542169,
-      "val_extra_top10": -0.0008095953380689025,
+      "val_ic_ml": 0.00951524665714953,
+      "val_ic_regole": -0.001016620271344226,
+      "val_ic_ml_positivo": 0.5301204819277109,
+      "val_extra_top10": -0.0014014658518135548,
       "val_giorni": 83,
       "righe_addestramento": 900000,
       "feature_principali": [
         {
           "nome": "ampiezza mercato",
-          "valore": 0.1244
+          "valore": 0.1372
         },
         {
           "nome": "volatilit\u00e0 mercato",
-          "valore": 0.0991
+          "valore": 0.0967
         },
         {
           "nome": "trend mercato 1 mese",
-          "valore": 0.0729
+          "valore": 0.0676
         },
         {
           "nome": "ATR %",
-          "valore": 0.0223
+          "valore": 0.0295
         },
         {
           "nome": "distanza dal minimo annuo",
-          "valore": 0.0174
+          "valore": 0.0147
         },
         {
-          "nome": "MM50 vs MM200",
-          "valore": 0.0104
+          "nome": "momentum 12-1 mesi",
+          "valore": 0.0131
         }
       ],
       "peso_ml": 0.9
@@ -44,39 +44,39 @@
     "lungo": {
       "orizzonte": "lungo",
       "giorni": 126,
-      "val_ic_ml": 0.03410836045819816,
-      "val_ic_regole": 0.010366264662354786,
-      "val_ic_ml_positivo": 0.7228915662650602,
-      "val_extra_top10": -0.02218172699213028,
+      "val_ic_ml": 0.03486699966739391,
+      "val_ic_regole": 0.011323283326389074,
+      "val_ic_ml_positivo": 0.7469879518072289,
+      "val_extra_top10": -0.02072824351489544,
       "val_giorni": 83,
       "righe_addestramento": 900000,
       "feature_principali": [
         {
-          "nome": "ATR %",
-          "valore": 0.0667
-        },
-        {
-          "nome": "distanza dal minimo annuo",
-          "valore": 0.0527
-        },
-        {
           "nome": "volatilit\u00e0 mercato",
-          "valore": 0.0502
+          "valore": 0.0539
+        },
+        {
+          "nome": "ATR %",
+          "valore": 0.0535
         },
         {
           "nome": "ampiezza mercato",
-          "valore": 0.0472
+          "valore": 0.0522
+        },
+        {
+          "nome": "distanza dal minimo annuo",
+          "valore": 0.0517
         },
         {
           "nome": "volatilit\u00e0 3 mesi",
-          "valore": 0.0431
+          "valore": 0.0422
         },
         {
           "nome": "MM50 vs MM200",
-          "valore": 0.0294
+          "valore": 0.031
         }
       ],
-      "peso_ml": 0.767
+      "peso_ml": 0.755
     }
   }
 }
