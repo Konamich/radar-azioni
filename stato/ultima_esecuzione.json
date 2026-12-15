@@ -1,14 +1,14 @@
 {
   "data": "2026-12-15",
-  "generato": "2026-12-15T21:31",
+  "generato": "2026-12-15T21:40",
   "titoli": 3975,
-  "durata_sec": 341,
+  "durata_sec": 395,
   "statistiche": {
     "swing": {
       "orizzonte": "swing",
       "giorni": 15,
       "val_ic_ml": 0.009028932607231978,
-      "val_ic_regole": 0.00561754384383856,
+      "val_ic_regole": 0.005617543843838553,
       "val_ic_ml_positivo": 0.5301204819277109,
       "val_extra_top10": -0.001089258585125208,
       "val_giorni": 83,
