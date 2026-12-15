@@ -51,6 +51,16 @@ def _scarica_batch(tickers, start):
     return out
 
 
+def ultima_giornata_chiusa(adesso=None):
+    """Ultima data con le Borse già chiuse. Wall Street chiude per ultima (16:00 di New York):
+    prima delle 16:15 di New York la giornata in corso ha prezzi parziali e non va usata."""
+    ny = adesso.tz_convert("America/New_York") if adesso is not None else pd.Timestamp.now(tz="America/New_York")
+    giorno = ny.tz_localize(None).normalize()
+    if (ny.hour, ny.minute) < (16, 15):
+        giorno -= pd.Timedelta(days=1)
+    return giorno
+
+
 def aggiorna_prezzi(tickers):
     tickers = list(dict.fromkeys(tickers))
     cache = pd.read_parquet(FILE_PREZZI) if FILE_PREZZI.exists() else pd.DataFrame(
@@ -91,6 +101,8 @@ def aggiorna_prezzi(tickers):
         tutto = _ripara_giunzioni(tutto, nuovo, inizio_completo)
     else:
         tutto = cache
+    # scarta la giornata non ancora chiusa (GitHub può avviare l'analisi con ore di ritardo)
+    tutto = tutto[tutto["date"] <= ultima_giornata_chiusa()]
     if len(tutto) == 0:
         raise RuntimeError("Nessun prezzo scaricato: Yahoo Finance non raggiungibile o blocco temporaneo.")
     limite = pd.Timestamp(inizio_completo) - pd.Timedelta(days=30)
