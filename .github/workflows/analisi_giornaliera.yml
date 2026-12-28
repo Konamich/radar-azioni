@@ -87,6 +87,15 @@ jobs:
             git archive FETCH_HEAD | tar -x -C output/rassegna
           fi
 
+      # Audio della sezione Storia (ramo "storie"): /storie/<storia>/cap-NN.mp4
+      - name: Aggiunge gli audio delle storie
+        run: |
+          if git ls-remote --exit-code --heads origin storie >/dev/null; then
+            git fetch --depth 1 origin storie
+            mkdir -p output/storie
+            git archive FETCH_HEAD | tar -x -C output/storie
+          fi
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
