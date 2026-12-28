@@ -6,7 +6,7 @@ on:
   workflow_dispatch:           # pulsante "Run workflow" per lanciarlo a mano
   push:                        # quando cambia un gioco (Conquista, Corona di Pietra), ripubblica solo il sito
     branches: [main]
-    paths: ["conquista/**", "corona/**"]
+    paths: ["conquista/**", "corona/**", "rassegna/**"]
 
 permissions:
   contents: write
@@ -76,6 +76,16 @@ jobs:
           mkdir -p output
           cp -r conquista output/conquista
           cp -r corona output/corona
+
+      # L'app "Rassegna del mattino" sta nel ramo "rassegna": un solo commit, sostituito ogni giorno,
+      # così gli audio non fanno crescere il repository.
+      - name: Aggiunge la Rassegna del mattino
+        run: |
+          if git ls-remote --exit-code --heads origin rassegna >/dev/null; then
+            git fetch --depth 1 origin rassegna
+            mkdir -p output/rassegna
+            git archive FETCH_HEAD | tar -x -C output/rassegna
+          fi
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
