@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rassegna">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="robots" content="noindex,nofollow">
+<title>Rassegna del mattino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--ink:#ece8df;--mut:#9a978f;--line:#25262b;--red:#ff4b3e;--card:#16171b;--cardink:#f3efe6;--soft:#17181c}
+:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:2px solid var(--red);padding:calc(18px + env(safe-area-inset-top)) 0 12px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.mast{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mast h1{font-size:clamp(34px,8vw,52px);letter-spacing:-.02em}
+.mast h1 b{color:var(--red);font-weight:700}
+.sub{color:var(--mut);font-size:14px;margin-top:4px}
+.tabs{display:flex;gap:4px;margin-top:14px;background:#141519;border:1px solid var(--line);border-radius:14px;padding:4px;max-width:360px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:16px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="mast">
+   <div>
+    <h1>Rassegna <b>del mattino</b></h1>
+    <div class="sub" id="dataLbl">Caricamento dell'edizione…</div>
+   </div>
+   <label id="edizBox"><span class="sub" style="display:block;margin:0 0 4px">Edizione</span><select id="ediz" aria-label="Scegli l'edizione"></select></label>
+  </div>
+  <div class="tabs" role="tablist">
+   <button id="tabN" role="tab" aria-selected="true">Notizie</button>
+   <button id="tabS" role="tab" aria-selected="false">Storia</button>
+  </div>
+ </div>
+</header>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scroll-snap-type:x mandatory}
+.chips button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #3a3b41;background:transparent;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#0b0b0d}
+.chips button.all{border-color:var(--red);color:var(--red)}
+.chips button.all[aria-pressed=true]{background:var(--red);color:#fff}
+</style>
+<div id="vNotizie">
+<nav class="wrap"><div class="chips" id="chips" role="toolbar" aria-label="Temi"></div></nav>
+
+<style>
+.player{background:linear-gradient(160deg,#1c1d22,#121316);border:1px solid #24252a;color:var(--cardink);border-radius:22px;padding:22px 20px 18px;margin:8px 0 6px;position:relative;overflow:hidden}
+.player::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:28px solid var(--red);opacity:.9}
+.onair{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#cfcac0}
+.dot{width:10px;height:10px;border-radius:50%;background:#777}
+.speaking .dot{background:#ff4a3a;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.ptema{font-family:Newsreader,Georgia,serif;font-size:clamp(32px,7vw,46px);font-weight:700;margin:10px 0 6px;position:relative;z-index:1}
+.pnow{font-size:17px;min-height:3.1em;color:#e9e5dc;position:relative;z-index:1;max-width:36em}
+.bars{display:flex;gap:4px;margin:16px 0 14px}
+.bars i{flex:1;height:6px;border-radius:3px;background:#3b3c41}
+.bars i.done{background:#8d8a84}.bars i.cur{background:#ff4a3a}
+.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.big{width:72px;height:72px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+.big svg{width:30px;height:30px}
+.sm{width:48px;height:48px;border-radius:50%;border:1.5px solid #55565c;background:transparent;color:#fff;display:grid;place-items:center}
+.sm svg{width:20px;height:20px}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.opts select{background:#26272c;color:#fff;border-color:#3b3c41;font-size:15px;min-height:44px}
+.msg{font-size:13px;color:#bdb8ae;margin-top:12px;min-height:1.2em}
+.tempo{font-size:13px;color:#bdb8ae;margin:-6px 0 12px;font-variant-numeric:tabular-nums;min-height:1.2em}
+.bars i{cursor:pointer}
+</style>
+<main class="wrap">
+ <section class="player" id="player" aria-label="Lettore">
+  <div class="onair"><span class="dot"></span><span id="stato">Pronto</span></div>
+  <h2 class="ptema" id="ptema">In breve</h2>
+  <div class="pnow" id="pnow">Scegli un tema e premi play.</div>
+  <div class="bars" id="bars"></div>
+  <div class="tempo" id="tempo"></div>
+  <audio id="au" preload="metadata" playsinline></audio>
+  <div class="ctrl">
+   <button class="sm" id="prev" aria-label="Notizia precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+   <button class="big" id="play" aria-label="Ascolta"><svg id="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+   <button class="sm" id="next" aria-label="Notizia successiva"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+   <div class="opts">
+    <select id="voce" aria-label="Voce" hidden>
+     <option value="buttery">Voce calda</option>
+     <option value="rounded">Voce piena</option>
+     <option value="airy">Voce leggera</option>
+     <option value="glassy">Voce limpida</option>
+    </select>
+    <select id="vel" aria-label="Velocità">
+     <option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option>
+    </select>
+   </div>
+  </div>
+  <div class="msg" id="msg"></div>
+ </section>
+
+<style>
+.intro{font-family:Newsreader,Georgia,serif;font-size:21px;line-height:1.35;margin:22px 0 8px}
+ol.news{list-style:none;margin:0;padding:0;counter-reset:n}
+.news li{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}
+.news li.cur{background:var(--soft);margin:0 -16px;padding:18px 16px;border-radius:14px;border-color:transparent}
+.news li.cur h3{color:var(--red)}
+.news h3{font-size:22px;grid-column:1}
+.news p{margin:4px 0 0;grid-column:1/-1;max-width:68ch}
+.news .fonti{grid-column:1/-1;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px}
+.news .fonti a{color:var(--mut)}
+.news .pl{grid-column:2;grid-row:1;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;display:grid;place-items:center}
+.news .pl svg{width:16px;height:16px}
+.vuoto{padding:40px 0;color:var(--mut)}
+footer{color:var(--mut);font-size:13px;padding:28px 0 40px;border-top:1px solid var(--line);margin-top:20px}
+</style>
+ <p class="intro" id="intro"></p>
+ <ol class="news" id="lista"><li class="vuoto">Caricamento…</li></ol>
+</main>
+<footer class="wrap">Una nuova edizione arriva ogni mattina entro le 8:30. Le notizie sono scritte da Claude a partire da più testate; sotto ogni notizia ci sono le fonti per approfondire.</footer>
+</div>
+
+<style>
+#vStoria{padding-top:18px}
+.sIntro{color:var(--mut);margin:0 0 16px}
+.storie{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.scard{text-align:left;border:1px solid var(--line);background:linear-gradient(160deg,#1a1b20,#121316);border-radius:20px;padding:20px;min-height:150px;position:relative;overflow:hidden;color:var(--ink)}
+.scard::after{content:"";position:absolute;right:-40px;bottom:-40px;width:130px;height:130px;border-radius:50%;border:20px solid var(--red);opacity:.85}
+.scard h3{font-size:26px;margin:0 0 6px;position:relative;z-index:1}
+.scard p{margin:0 0 10px;color:var(--mut);position:relative;z-index:1;max-width:26em}
+.scard .meta{font-size:13px;color:#cfcac0;position:relative;z-index:1}
+.back{background:none;border:0;color:var(--mut);min-height:44px;padding:0;font-size:15px}
+.sTit{font-size:clamp(30px,7vw,44px);margin:4px 0 4px}
+.sSub{color:var(--mut);margin:0 0 14px}
+.sPlayer{background:linear-gradient(160deg,#1c1d22,#121316);border:1px solid #24252a;border-radius:22px;padding:20px;margin:0 0 18px}
+.sNow{font-family:Newsreader,Georgia,serif;font-size:22px;line-height:1.2;min-height:2.4em;margin:6px 0 12px}
+.sBar{position:relative;height:28px;cursor:pointer;touch-action:none}
+.sBar i{position:absolute;left:0;right:0;top:12px;height:5px;border-radius:3px;background:#3b3c41}
+.sBar b{position:absolute;left:0;top:12px;height:5px;border-radius:3px;background:var(--red);width:0}
+.sTime{display:flex;justify-content:space-between;font-size:13px;color:#bdb8ae;font-variant-numeric:tabular-nums;margin-bottom:10px}
+.caps{list-style:none;margin:0;padding:0}
+.caps li{border-top:1px solid var(--line)}
+.capH{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0}
+.capH .n{width:40px;height:40px;border-radius:50%;border:1.5px solid #3a3b41;display:grid;place-items:center;font-weight:600;color:var(--mut);background:none}
+.capH h3{font-size:20px;margin:0}
+.capH .d{font-size:13px;color:var(--mut)}
+.capH .leggi{background:none;border:0;color:var(--mut);font-size:14px;min-height:44px;padding:0 4px;text-decoration:underline}
+.caps li.cur .n{background:var(--red);border-color:var(--red);color:#fff}
+.caps li.cur h3{color:var(--red)}
+.caps li.fatto .n{border-color:#6b6a66;color:#c8c4bb}
+.capT{display:none;padding:0 0 18px 56px;max-width:72ch}
+.caps li.aperto .capT{display:block}
+.capT p{margin:0 0 12px}
+</style>
+<section id="vStoria" class="wrap" hidden>
+ <div id="sLista">
+  <p class="sIntro">Racconti di storia divisi in capitoli, da ascoltare quando vuoi. L'app ricorda dove eri arrivato.</p>
+  <div class="storie" id="storie"><p class="sIntro">Caricamento…</p></div>
+ </div>
+ <div id="sDett" hidden>
+  <button class="back" id="sBack">‹ Tutte le storie</button>
+  <h2 class="sTit" id="sTit"></h2>
+  <p class="sSub" id="sSub"></p>
+  <div class="sPlayer">
+   <div class="sub" id="sStato" style="color:#cfcac0">Pronto</div>
+   <div class="sNow" id="sNow"></div>
+   <div class="sBar" id="sBar"><i></i><b id="sProg"></b></div>
+   <div class="sTime"><span id="sCur">0:00</span><span id="sDur">0:00</span></div>
+   <div class="ctrl">
+    <button class="sm" id="sPrev" aria-label="Capitolo precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="sm" id="sIndietro" aria-label="Indietro 15 secondi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="big" id="sPlay" aria-label="Ascolta"><svg id="sIco" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="sm" id="sAvanti" aria-label="Avanti 30 secondi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button>
+    <button class="sm" id="sNext" aria-label="Capitolo successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <div class="opts"><select id="sVel" aria-label="Velocità"><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></div>
+   </div>
+  </div>
+  <ol class="caps" id="caps"></ol>
+ </div>
+ <audio id="sAu" preload="metadata" playsinline></audio>
+</section>
+<footer class="wrap" id="sFoot" hidden>Nuove storie vengono aggiunte quando le chiedi. Testi scritti da Claude.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('rassegna.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rassegna.'+k,JSON.stringify(v))}catch(e){}}};
+const ORDINE=['breve','economia','casa','guerre','mondo','italia','sport'];
+let edizioni=[],ed=null,temaId=store.get('tema','breve'),righe=[],idx=-1,stato='idle',tts=null,ttsPronto=false,usaWeb=false,gen=0,scelto=false;
+const PLAY='<path d="M8 5v14l11-7z"/>',PAUSA='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+$('voce').value=store.get('voce','buttery');$('vel').value=String(store.get('vel',1));
+
+function fmtData(s){const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);const o=new Date();const oggi=o.getFullYear()+'-'+String(o.getMonth()+1).padStart(2,'0')+'-'+String(o.getDate()).padStart(2,'0');const txt=t.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return (s===oggi?'Oggi, ':'')+txt}
+function temi(){if(!ed)return [];const arr=(ed.temi||[]).slice();arr.sort((a,b)=>ORDINE.indexOf(a.id)-ORDINE.indexOf(b.id));return arr}
+function tema(){return temi().find(t=>t.id===temaId)||temi()[0]}
+
+function chips(){const c=$('chips');c.textContent='';const lista=temi();
+ for(const t of lista){const b=document.createElement('button');b.textContent=t.nome;b.setAttribute('aria-pressed',String(t.id===temaId));b.onclick=()=>scegli(t.id);c.appendChild(b)}
+ if(lista.length){const b=document.createElement('button');b.className='all';b.textContent='Tutta la rassegna';b.setAttribute('aria-pressed',String(temaId==='tutto'));b.onclick=()=>scegli('tutto');c.appendChild(b)}}
+
+function costruisciRighe(){righe=[];const add=(t,n,i)=>{if(n)righe.push({tema:t,nIdx:i,titolo:n.titolo,testo:n.titolo+'. '+n.testo});else righe.push({tema:t,nIdx:-1,titolo:t.nome,testo:t.nome+'. '+(t.intro||'')})};
+ if(temaId==='tutto'){righe.push({tema:null,nIdx:-1,titolo:'Apertura',testo:ed.apertura||('Rassegna stampa di '+fmtData(ed.data)+'.')});for(const t of temi().filter(t=>t.id!=='breve')){add(t,null);(t.notizie||[]).forEach((n,i)=>add(t,n,i))}}
+ else{const t=tema();if(!t)return;add(t,null);(t.notizie||[]).forEach((n,i)=>add(t,n,i))}}
+
+function render(){chips();const lista=$('lista');lista.textContent='';
+ if(!ed){lista.innerHTML='<li class="vuoto">Nessuna edizione ancora disponibile. La prima arriva entro le 8:30.</li>';$('intro').textContent='';return}
+ const mostra=temaId==='tutto'?temi().filter(t=>t.id!=='breve'):[tema()];
+ $('ptema').textContent=temaId==='tutto'?'Tutta la rassegna':tema().nome;
+ $('intro').textContent=temaId==='tutto'?(ed.apertura||''):(tema().intro||'');
+ for(const t of mostra){if(temaId==='tutto'){const h=document.createElement('li');h.style.display='block';h.style.borderTop='2px solid var(--red)';const hh=document.createElement('h2');hh.style.fontSize='28px';hh.textContent=t.nome;h.appendChild(hh);lista.appendChild(h)}
+  (t.notizie||[]).forEach((n,i)=>{const li=document.createElement('li');li.dataset.k=t.id+':'+i;
+   const h3=document.createElement('h3');h3.textContent=n.titolo;li.appendChild(h3);
+   const b=document.createElement('button');b.className='pl';b.setAttribute('aria-label','Ascolta da qui');b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor">'+PLAY+'</svg>';b.onclick=()=>{const r=righe.findIndex(x=>x.tema&&x.tema.id===t.id&&x.nIdx===i);if(r>=0)avvia(r)};li.appendChild(b);
+   const p=document.createElement('p');const nv=/^La novità di oggi:.*?[.!?](?=\s|$)/.exec(n.testo||'');if(nv){const s=document.createElement('strong');s.textContent=nv[0];p.append(s,n.testo.slice(nv[0].length))}else p.textContent=n.testo;li.appendChild(p);
+   if(n.fonti&&n.fonti.length){const f=document.createElement('div');f.className='fonti';f.append('Fonti:');for(const x of n.fonti){if(x.url&&/^https:\/\//.test(x.url)){const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=x.nome||'link';f.appendChild(a)}else{const s=document.createElement('span');s.textContent=x.nome;f.appendChild(s)}}li.appendChild(f)}
+   lista.appendChild(li)})}
+ costruisciRighe();barre();evidenzia();const tr=traccia();$('tempo').textContent=tr?'Durata '+mmss(tr.durata)+(ed.audio.voce?' · voce '+ed.audio.voce:''):''}
+
+function barre(){const b=$('bars');b.textContent='';righe.forEach((r,i)=>{const e=document.createElement('i');if(i<idx)e.className='done';if(i===idx)e.className='cur';b.appendChild(e)})}
+function evidenzia(){document.querySelectorAll('.news li.cur').forEach(e=>e.classList.remove('cur'));const r=righe[idx];
+ $('pnow').textContent=r?r.titolo:(righe.length?'Premi play per ascoltare '+righe.length+' passaggi.':'');
+ if(r&&r.tema&&r.nIdx>=0){const li=document.querySelector('[data-k="'+r.tema.id+':'+r.nIdx+'"]');if(li){li.classList.add('cur');if(stato==='speaking')li.scrollIntoView({block:'nearest',behavior:'smooth'})}}barre()}
+function setStato(s,testo){stato=s;$('player').classList.toggle('speaking',s==='speaking');$('ico').innerHTML=s==='speaking'?PAUSA:PLAY;$('play').setAttribute('aria-label',s==='speaking'?'Pausa':'Ascolta');$('stato').textContent=testo||({speaking:'In onda',paused:'In pausa',idle:'Pronto'})[s]||s}
+function msg(t){$('msg').textContent=t||''}
+
+function scegli(id){ferma();temaId=id;store.set('tema',id);idx=-1;render()}
+
+/* --- audio pronto (file MP4 generati ogni mattina): funziona su iPhone anche a schermo bloccato --- */
+const au=$('au');
+function traccia(){return ed&&ed.audio&&ed.audio.tracce&&ed.audio.tracce[temaId]}
+function mmss(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function capIdx(t){const c=traccia().capitoli;let i=0;for(let k=0;k<c.length;k++)if(c[k].t<=t+0.25)i=k;return i}
+function mediaSession(){if(!('mediaSession' in navigator))return;const r=righe[idx];try{navigator.mediaSession.metadata=new MediaMetadata({title:r?r.titolo:'Rassegna del mattino',artist:'Rassegna del mattino',album:(temaId==='tutto'?'Tutta la rassegna':tema().nome)+' · '+fmtData(ed.data)})}catch(e){}}
+function avviaAudio(da){const tr=traccia();const url=tr.file||('/_blob/'+tr.id);
+ if(au.dataset.k!==url){au.src=url;au.dataset.k=url}
+ au.playbackRate=Number($('vel').value);
+ const vai=()=>{try{au.currentTime=(tr.capitoli[da]||{t:0}).t}catch(e){}};
+ if(au.readyState>=1)vai();else au.addEventListener('loadedmetadata',vai,{once:true});
+ idx=da;evidenzia();mediaSession();
+ const p=au.play();if(p&&p.catch)p.catch(e=>{setStato('idle');msg('Tocca di nuovo play per ascoltare.')})}
+au.addEventListener('play',()=>setStato('speaking'));
+au.addEventListener('pause',()=>{if(!au.ended)setStato('paused')});
+au.addEventListener('ended',()=>{setStato('idle','Fine della rassegna');idx=-1;evidenzia()});
+au.addEventListener('timeupdate',()=>{const tr=traccia();if(!tr)return;$('tempo').textContent=mmss(au.currentTime)+' / '+mmss(tr.durata||au.duration);const i=capIdx(au.currentTime);if(i!==idx){idx=i;evidenzia();mediaSession()}});
+au.addEventListener('error',()=>{if(au.src){msg('Audio non caricato: uso la lettura dal vivo.');au.removeAttribute('src');au.dataset.k='';usaAudioOff=true;avvia(Math.max(idx,0))}});
+let usaAudioOff=false;
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('nexttrack',()=>$('next').click());navigator.mediaSession.setActionHandler('previoustrack',()=>$('prev').click());navigator.mediaSession.setActionHandler('play',()=>au.play());navigator.mediaSession.setActionHandler('pause',()=>au.pause())}catch(e){}}
+$('bars').addEventListener('click',e=>{const i=[...$('bars').children].indexOf(e.target);if(i>=0)avvia(i)});
+
+/* --- lettura con voce Claude (riserva) --- */
+async function avvia(da){ferma();if(!righe.length)return;
+ if(traccia()&&!usaAudioOff){avviaAudio(da);return}
+ idx=da;evidenzia();const mio=++gen;
+ if(tts&&!usaWeb){const v=$('voce').value,rate=Number($('vel').value);
+  const lines=righe.slice(da).map((r,i)=>({text:r.testo.slice(0,1990),voice:v,language:'it',rate,id:'r'+(da+i)}));
+  setStato('speaking');
+  try{await tts.speak(lines);if(mio===gen){idx=-1;setStato('idle','Fine della rassegna');evidenzia()}}
+  catch(e){if(mio!==gen)return;const c=e&&e.code;
+   if(c==='not_granted'){msg('La voce di Claude è disattivata: uso la voce del telefono.');usaWeb=true;avvia(idx>=0?idx:da)}
+   else if(c==='rate_limited'){setStato('idle');msg('Troppe richieste in poco tempo: riprova tra qualche secondo.')}
+   else if(c==='busy'){setStato('idle');msg('Il microfono è attivo: chiudi la dettatura e riprova.')}
+   else if(stato!=='idle'){setStato('idle');}}
+  return}
+ webLeggi(mio)}
+
+/* --- riserva: voce del dispositivo --- */
+function vocItaliana(){const vs=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));if(!vs.length)return null;const score=v=>(/premium|enhanced|avanzat|neural|natural/i.test(v.name)?10:0)+(/federica|alice|luca|paola|emma|diego|isabella|elsa/i.test(v.name)?3:0)+(v.localService?1:0);return vs.sort((a,b)=>score(b)-score(a))[0]}
+function webLeggi(mio){if(!('speechSynthesis' in window)){msg('Questo dispositivo non può leggere ad alta voce: il testo resta qui sotto.');return}
+ const r=righe[idx];if(!r||mio!==gen){setStato('idle','Fine della rassegna');idx=-1;evidenzia();return}
+ const u=new SpeechSynthesisUtterance(r.testo);u.lang='it-IT';const v=vocItaliana();if(v)u.voice=v;u.rate=Number($('vel').value);
+ u.onend=()=>{if(mio!==gen)return;idx++;evidenzia();webLeggi(mio)};u.onerror=()=>{if(mio===gen)setStato('idle')};
+ setStato('speaking','In onda · voce del telefono');evidenzia();speechSynthesis.speak(u)}
+
+function ferma(){gen++;try{if(!au.paused)au.pause()}catch(e){}try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(stato!=='idle')setStato('idle')}
+
+$('play').onclick=()=>{msg('');
+ if(traccia()&&!usaAudioOff){if(au.src&&!au.paused){au.pause();return}if(au.src&&au.currentTime>0&&!au.ended&&idx>=0){au.playbackRate=Number($('vel').value);au.play().catch(()=>{});return}avviaAudio(Math.max(idx,0));return}
+ if(stato==='speaking'){if(tts&&!usaWeb){try{tts.pause();setStato('paused')}catch(e){ferma()}}else{try{speechSynthesis.pause();setStato('paused')}catch(e){ferma()}}return}
+ if(stato==='paused'){if(tts&&!usaWeb){try{tts.resume();setStato('speaking')}catch(e){avvia(Math.max(idx,0))}}else{speechSynthesis.resume();setStato('speaking','In onda · voce del telefono')}return}
+ avvia(idx>=0?idx:0)};
+$('next').onclick=()=>{if(idx<righe.length-1)avvia(Math.max(idx,-1)+1)};
+$('prev').onclick=()=>{avvia(Math.max(idx-1,0))};
+$('voce').onchange=()=>{store.set('voce',$('voce').value);if(stato==='speaking')avvia(idx)};
+$('vel').onchange=()=>{const r=Number($('vel').value);store.set('vel',r);au.playbackRate=r;if(traccia()&&!usaAudioOff)return;if(tts&&!usaWeb&&stato!=='idle'){try{tts.setRate(r)}catch(e){}}else if(stato==='speaking')avvia(idx)};
+$('ediz').onchange=()=>{ferma();scelto=edizioni[0]&&$('ediz').value!==edizioni[0].data;ed=edizioni.find(e=>e.data===$('ediz').value)||null;idx=-1;aggiornaData();render()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+
+function aggiornaData(){$('dataLbl').textContent=ed?fmtData(ed.data)+(ed.ora?' · edizione delle '+ed.ora:''):'Nessuna edizione'}
+function opzioniEdizioni(){const s=$('ediz');const cur=ed&&ed.data;s.textContent='';for(const e of edizioni){const o=document.createElement('option');o.value=e.data;o.textContent=fmtData(e.data).replace('Oggi, ','Oggi · ');s.appendChild(o)}if(cur)s.value=cur}
+
+if(0)addEventListener('claude:export',e=>{const rows=[];for(const t of temi())for(const n of (t.notizie||[]))rows.push({Tema:t.nome,Titolo:n.titolo,Testo:n.testo,Fonti:(n.fonti||[]).map(f=>f.nome+(f.url?' '+f.url:'')).join('; ')});e.detail.setRows('#lista',rows)});
+
+/* --- avvio --- */
+setStato('idle');
+(async()=>{
+ const timer=setTimeout(()=>{if(!ed)$('lista').innerHTML='<li class="vuoto">Il collegamento è lento: riprova tra poco.</li>'},10000);
+ async function carica(){try{const r=await fetch('data/edizioni.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const arr=await r.json();clearTimeout(timer);
+   edizioni=arr.filter(e=>e&&e.data&&Array.isArray(e.temi)).sort((a,b)=>a.data<b.data?1:-1);
+   const scelta=ed&&ed.data;const nuova=edizioni[0];
+   if(!ed||!edizioni.find(e=>e.data===scelta)||(!scelto&&nuova&&nuova.data!==scelta))ed=nuova||null;else ed=edizioni.find(e=>e.data===scelta);
+   opzioniEdizioni();aggiornaData();if(ed&&temaId!=='tutto'&&!temi().find(t=>t.id===temaId))temaId=temi()[0].id;render()}
+  catch(e){clearTimeout(timer);if(!ed){$('dataLbl').textContent='Nessuna connessione';$('lista').innerHTML='<li class="vuoto">Non riesco a scaricare la rassegna. Controlla la connessione e riapri l\'app.</li>'}}}
+ await carica();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stato==='idle')carica()});
+})();
+}
+</script>
+<script>
+{
+/* --- Sezione STORIA: racconti a capitoli, separati dalla rassegna quotidiana --- */
+const $=id=>document.getElementById(id);
+const sAu=$('sAu'),PLAY='<path d="M8 5v14l11-7z"/>',PAUSA='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+const mem={get(k,d){try{const v=localStorage.getItem('storia.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('storia.'+k,JSON.stringify(v))}catch(e){}}};
+let storie=[],st=null,cap=0,caricate=false;
+const mmss=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const durTot=s=>s.capitoli.reduce((a,c)=>a+(c.durata||0),0);
+
+function tab(n){const S=n==='storia';$('tabN').setAttribute('aria-selected',String(!S));$('tabS').setAttribute('aria-selected',String(S));
+ $('vNotizie').hidden=S;$('vStoria').hidden=!S;$('sFoot').hidden=!S;$('edizBox').style.visibility=S?'hidden':'visible';
+ if(S){try{const a=$('au');if(!a.paused)a.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(!caricate)carica()}
+ else{if(!sAu.paused)sAu.pause()}
+ mem.set('tab',n);if(location.hash!==(S?'#storia':''))history.replaceState(null,'',S?'#storia':location.pathname)}
+$('tabN').onclick=()=>tab('notizie');$('tabS').onclick=()=>tab('storia');
+
+async function carica(){try{const r=await fetch('data/storie.json?v='+Date.now(),{cache:'no-store'});storie=await r.json();caricate=true;lista();const ult=mem.get('ultima',null);if(ult&&location.hash==='#storia'&&storie.find(s=>s.id===ult)){}}
+ catch(e){$('storie').innerHTML='<p class="sIntro">Non riesco a caricare le storie. Controlla la connessione.</p>'}}
+
+function lista(){const box=$('storie');box.textContent='';
+ for(const s of storie){const b=document.createElement('button');b.className='scard';
+  const h=document.createElement('h3');h.textContent=s.titolo;const p=document.createElement('p');p.textContent=s.sottotitolo||'';
+  const m=document.createElement('div');m.className='meta';const pos=mem.get('pos.'+s.id,null);
+  m.textContent=s.capitoli.length+' capitoli · '+Math.round(durTot(s)/60)+' minuti'+(pos&&pos.cap>0?' · sei al capitolo '+(pos.cap+1):'');
+  b.append(h,p,m);b.onclick=()=>apri(s.id);box.appendChild(b)}
+ $('sLista').hidden=false;$('sDett').hidden=true}
+
+function apri(id){st=storie.find(s=>s.id===id);if(!st)return;mem.set('ultima',id);
+ $('sLista').hidden=true;$('sDett').hidden=false;$('sTit').textContent=st.titolo;$('sSub').textContent=(st.sottotitolo||'')+(st.voce?' · voce '+st.voce:'');
+ const pos=mem.get('pos.'+id,{cap:0,t:0});cap=Math.min(pos.cap||0,st.capitoli.length-1);
+ const ol=$('caps');ol.textContent='';
+ st.capitoli.forEach((c,i)=>{const li=document.createElement('li');li.dataset.i=i;
+  const hd=document.createElement('div');hd.className='capH';
+  const n=document.createElement('button');n.className='n';n.textContent=i+1;n.setAttribute('aria-label','Ascolta il capitolo '+(i+1));n.onclick=()=>suona(i,0);
+  const tt=document.createElement('div');const h3=document.createElement('h3');h3.textContent=c.titolo;const d=document.createElement('div');d.className='d';d.textContent=mmss(c.durata);tt.append(h3,d);tt.style.cursor='pointer';tt.onclick=()=>suona(i,0);
+  const lg=document.createElement('button');lg.className='leggi';lg.textContent='Testo';lg.onclick=()=>li.classList.toggle('aperto');
+  hd.append(n,tt,lg);li.appendChild(hd);
+  const tx=document.createElement('div');tx.className='capT';for(const par of String(c.testo).split(/\n\n+/)){const p=document.createElement('p');p.textContent=par;tx.appendChild(p)}
+  li.appendChild(tx);ol.appendChild(li)});
+ prepara(cap,pos.t||0,false);scrollTo(0,0)}
+
+function url(c){return (st.base||'')+c.file}
+function prepara(i,t,play){cap=i;const c=st.capitoli[i];
+ if(sAu.dataset.k!==url(c)){sAu.src=url(c);sAu.dataset.k=url(c)}
+ const vai=()=>{try{if(t)sAu.currentTime=t}catch(e){}};if(sAu.readyState>=1)vai();else sAu.addEventListener('loadedmetadata',vai,{once:true});
+ sAu.playbackRate=Number($('sVel').value);
+ $('sNow').textContent='Capitolo '+(i+1)+' · '+c.titolo;$('sDur').textContent=mmss(c.durata);$('sCur').textContent=mmss(t);$('sProg').style.width=(c.durata?100*t/c.durata:0)+'%';
+ document.querySelectorAll('.caps li').forEach(li=>{const k=Number(li.dataset.i);li.classList.toggle('cur',k===i);li.classList.toggle('fatto',k<i)});
+ sessione();
+ if(play){const p=sAu.play();if(p&&p.catch)p.catch(()=>{$('sStato').textContent='Tocca play per ascoltare'})}}
+function suona(i,t){prepara(i,t,true)}
+function salva(){if(st)mem.set('pos.'+st.id,{cap,t:Math.floor(sAu.currentTime||0)})}
+function sessione(){if(!('mediaSession' in navigator)||!st)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:'Capitolo '+(cap+1)+' · '+st.capitoli[cap].titolo,artist:st.titolo,album:'Rassegna · Storia'});
+ const ms=navigator.mediaSession;ms.setActionHandler('play',()=>sAu.play());ms.setActionHandler('pause',()=>sAu.pause());ms.setActionHandler('nexttrack',()=>$('sNext').click());ms.setActionHandler('previoustrack',()=>$('sPrev').click());
+ ms.setActionHandler('seekbackward',()=>$('sIndietro').click());ms.setActionHandler('seekforward',()=>$('sAvanti').click())}catch(e){}}
+
+sAu.addEventListener('play',()=>{$('sIco').innerHTML=PAUSA;$('sStato').textContent='In ascolto';sessione()});
+sAu.addEventListener('pause',()=>{$('sIco').innerHTML=PLAY;$('sStato').textContent='In pausa';salva()});
+sAu.addEventListener('timeupdate',()=>{const c=st&&st.capitoli[cap];if(!c)return;const d=sAu.duration||c.durata;$('sCur').textContent=mmss(sAu.currentTime);$('sProg').style.width=(d?100*sAu.currentTime/d:0)+'%';if(Math.floor(sAu.currentTime)%5===0)salva()});
+sAu.addEventListener('ended',()=>{if(cap<st.capitoli.length-1)suona(cap+1,0);else{$('sStato').textContent='Fine del racconto';mem.set('pos.'+st.id,{cap:0,t:0});$('sIco').innerHTML=PLAY}});
+sAu.addEventListener('error',()=>{if(sAu.src)$('sStato').textContent='Audio non disponibile: controlla la connessione'});
+$('sPlay').onclick=()=>{if(!st)return;if(!sAu.src){suona(cap,0);return}if(sAu.paused){sAu.playbackRate=Number($('sVel').value);sAu.play().catch(()=>{})}else sAu.pause()};
+$('sNext').onclick=()=>{if(st&&cap<st.capitoli.length-1)suona(cap+1,0)};
+$('sPrev').onclick=()=>{if(!st)return;if(sAu.currentTime>5)sAu.currentTime=0;else if(cap>0)suona(cap-1,0)};
+$('sIndietro').onclick=()=>{sAu.currentTime=Math.max(0,sAu.currentTime-15)};
+$('sAvanti').onclick=()=>{sAu.currentTime=Math.min((sAu.duration||1e9)-1,sAu.currentTime+30)};
+$('sVel').value=String(mem.get('vel',1));$('sVel').onchange=()=>{sAu.playbackRate=Number($('sVel').value);mem.set('vel',Number($('sVel').value))};
+$('sBack').onclick=()=>{lista()};
+{const bar=$('sBar');const seek=e=>{const r=bar.getBoundingClientRect();const x=Math.min(Math.max(0,(e.clientX-r.left)/r.width),1);const d=sAu.duration||(st&&st.capitoli[cap].durata)||0;if(d){try{sAu.currentTime=x*d}catch(er){}}};
+ bar.addEventListener('pointerdown',e=>{seek(e);bar.setPointerCapture(e.pointerId)});bar.addEventListener('pointermove',e=>{if(e.buttons)seek(e)})}
+addEventListener('pagehide',salva);
+if(location.hash==='#storia'||mem.get('tab','notizie')==='storia')tab('storia');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
