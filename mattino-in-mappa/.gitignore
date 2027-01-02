@@ -1,0 +1,6 @@
+geo/
+node_modules/
+lavoro/
+kokoro/
+__pycache__/
+*.mp4
